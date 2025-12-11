@@ -8,6 +8,7 @@
 - ✅ 避免Export名称冲突
 - ✅ 直接指向COS域名，仅添加签名参数
 - ✅ 手动配置敏感信息（避免Lambda@Edge环境变量限制）
+- ✅ 集成 cdk-nag 安全检查
 
 ## 快速开始
 
@@ -28,6 +29,9 @@ npm install
 ./deploy-custom.sh prod    # 生产环境
 ./deploy-custom.sh test    # 测试环境
 ./deploy-custom.sh dev     # 开发环境
+
+# 方式3: 带安全检查的部署（推荐）
+./deploy-with-nag.sh       # 先运行 cdk-nag 安全检查，通过后再部署
 ```
 
 ### 3. 配置Lambda函数

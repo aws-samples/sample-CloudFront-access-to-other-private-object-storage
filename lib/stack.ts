@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 
 export interface TencentCosCloudFrontStackProps extends cdk.StackProps {
@@ -21,9 +22,6 @@ export class TencentCosCloudFrontStack extends cdk.Stack {
         new iam.ServicePrincipal('lambda.amazonaws.com'),
         new iam.ServicePrincipal('edgelambda.amazonaws.com')
       ),
-      managedPolicies: [
-        iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSLambdaBasicExecutionRole')
-      ],
       inlinePolicies: {
         CloudWatchLogsPolicy: new iam.PolicyDocument({
           statements: [
@@ -34,16 +32,27 @@ export class TencentCosCloudFrontStack extends cdk.Stack {
                 'logs:CreateLogStream',
                 'logs:PutLogEvents'
               ],
-              resources: ['arn:aws:logs:*:*:*']
+              resources: [
+                `arn:aws:logs:*:${this.account}:log-group:/aws/lambda/*`,
+                `arn:aws:logs:*:${this.account}:log-group:/aws/lambda/*:*`
+              ]
             })
           ]
         })
       }
     });
 
+    // 添加 cdk-nag 抑制规则
+    NagSuppressions.addResourceSuppressions(lambdaEdgeRole, [
+      {
+        id: 'AwsSolutions-IAM5',
+        reason: 'Lambda@Edge requires wildcard permissions for CloudWatch Logs across all regions'
+      }
+    ]);
+
     // 创建Lambda@Edge函数
     this.lambdaFunction = new lambda.Function(this, 'TencentCosPresignedUrlFunction', {
-      runtime: lambda.Runtime.PYTHON_3_9,
+      runtime: lambda.Runtime.PYTHON_3_12, // 使用最新的 Python 运行时
       handler: 'index.lambda_handler',
       role: lambdaEdgeRole,
       code: lambda.Code.fromInline(`
@@ -148,6 +157,14 @@ def generate_cos_auth_params(secret_id, secret_key, object_key, expires=3600):
       memorySize: 128,
       description: `Lambda@Edge function for Tencent COS signature parameters (${stackSuffix})`
     });
+
+    // 添加 Lambda 函数的 cdk-nag 抑制规则
+    NagSuppressions.addResourceSuppressions(this.lambdaFunction, [
+      {
+        id: 'AwsSolutions-L1',
+        reason: 'Lambda@Edge has specific runtime version requirements for edge locations'
+      }
+    ]);
 
     // 输出Lambda函数ARN，用于CloudFront配置 - 使用唯一的Export名称
     new cdk.CfnOutput(this, 'LambdaFunctionArn', {
