@@ -1,6 +1,6 @@
-# Tencent COS CloudFront Lambda@Edge (V4)
+# Sample for CloudFront Access Other Object Storages
 
-这个CDK项目创建一个Lambda@Edge函数，用于在CloudFront中实现对腾讯云COS私有存储桶的访问。支持在同一账号下部署多个实例。
+这个CDK项目创建一个Lambda@Edge函数，用于在CloudFront中实现对其他对象存储中私有存储桶的访问。支持在同一账号下部署多个实例。
 
 ## 特性
 
@@ -9,6 +9,7 @@
 - ✅ 直接指向COS域名，仅添加签名参数
 - ✅ 手动配置敏感信息（避免Lambda@Edge环境变量限制）
 - ✅ 集成 cdk-nag 安全检查
+- ✅ 使用腾讯云COS为例，其他对象存储桶的使用方式类似
 
 ## 快速开始
 
