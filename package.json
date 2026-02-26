@@ -27,7 +27,7 @@
     "typescript": "^4.9.0"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.0.0",
+    "aws-cdk-lib": "^2.240.0",
     "cdk-nag": "^2.37.55",
     "constructs": "^10.0.0"
   }
